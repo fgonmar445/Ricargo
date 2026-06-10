@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RICARGO — Premium Car Transport Europe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --gold: #C9A44A;
+      --gold-dim: rgba(201,164,74,0.15);
+      --bg: #060606;
+      --bg2: #0C0C0C;
+      --text: #FFFFFF;
+      --muted: #555;
+      --border: rgba(201,164,74,0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── CINEMATIC LETTERBOX ─────────────────────────── */
+    .lb {
+      position: fixed;
+      left: 0; right: 0;
+      height: 36px;
+      background: #000;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .lb-top { top: 0; }
+    .lb-bot { bottom: 0; }
+
+    /* ── NAV ─────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 36px;
+      left: 0; right: 0;
+      z-index: 100;
+      padding: 20px 56px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(to bottom, rgba(6,6,6,0.95), transparent);
+    }
+
+    .nav-logo {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .nav-logo em { color: #fff; font-style: normal; }
+
+    .nav-cta {
+      background: var(--gold);
+      color: #000;
+      padding: 10px 28px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: #e6be6a; }
+
+    /* ── HERO ────────────────────────────────────────── */
+    .hero {
+      height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 0 56px 120px;
+      overflow: hidden;
+    }
+
+    /* Canvas fills hero background */
+    #heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Vignette */
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 60% 50%, transparent 40%, rgba(0,0,0,0.75) 100%),
+        linear-gradient(to top, rgba(6,6,6,0.9) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+    }
+
+    .hero-tag {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+
+    .hero-title {
+      font-size: clamp(56px, 10vw, 128px);
+      font-weight: 700;
+      line-height: 0.88;
+      letter-spacing: -0.025em;
+      margin-bottom: 36px;
+    }
+
+    .ht-line {
+      overflow: hidden;
+      display: block;
+    }
+
+    .ht-inner {
+      display: block;
+      transform: translateY(115%);
+    }
+
+    .hero-sub {
+      font-size: clamp(15px, 1.6vw, 20px);
+      font-weight: 300;
+      color: #777;
+      line-height: 1.65;
+      max-width: 440px;
+      opacity: 0;
+    }
+
+    .hero-route {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 44px;
+      opacity: 0;
+    }
+    .rdot {
+      width: 7px; height: 7px;
+      background: var(--gold);
+      border-radius: 50%;
+    }
+    .rtxt {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .rline {
+      width: 100px; height: 1px;
+      background: linear-gradient(to right, var(--gold), transparent);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 52px;
+      right: 56px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+    }
+    .scroll-hint span {
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+    }
+    .scroll-bar {
+      width: 1px;
+      height: 56px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 0.25; }
+      50%      { opacity: 1; }
+    }
+
+    /* ── STATEMENT ───────────────────────────────────── */
+    .statement {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 56px;
+    }
+
+    .statement-inner {
+      max-width: 1000px;
+      text-align: center;
+    }
+
+    .st-word {
+      display: inline-block;
+      font-size: clamp(36px, 5.5vw, 80px);
+      font-weight: 700;
+      line-height: 1.1;
+      opacity: 0;
+      transform: translateY(28px);
+      margin: 0 8px;
+    }
+    .st-word.gold { color: var(--gold); }
+
+    /* ── STATS ───────────────────────────────────────── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .stat {
+      padding: 80px 56px;
+      border-right: 1px solid rgba(255,255,255,0.04);
+      opacity: 0;
+      transform: translateY(32px);
+    }
+    .stat:last-child { border-right: none; }
+
+    .stat-n {
+      font-size: clamp(52px, 7vw, 88px);
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .stat-l {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      margin-top: 14px;
+    }
+
+    /* ── ROUTE MAP ───────────────────────────────────── */
+    .route-sec {
+      padding: 160px 56px;
+      overflow: hidden;
+    }
+
+    .sec-label {
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      opacity: 0;
+    }
+
+    .sec-title {
+      font-size: clamp(36px, 5vw, 68px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 80px;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    .route-map {
+      display: flex;
+      align-items: center;
+      padding: 60px 0;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      opacity: 0;
+    }
+
+    .rpoint {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rpoint-dot {
+      width: 14px; height: 14px;
+      background: var(--gold);
+      border-radius: 50%;
+      position: relative;
+    }
+    .rpoint-dot::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: ringpulse 2.5s ease-in-out infinite;
+    }
+    @keyframes ringpulse {
+      0%,100% { transform: scale(1); opacity: 0.3; }
+      50%      { transform: scale(1.3); opacity: 0.1; }
+    }
+
+    .rpoint-city {
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .rpoint-country {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+    }
+
+    .rconn {
+      flex: 1;
+      margin: 0 56px;
+      height: 1px;
+      background: var(--gold);
+      position: relative;
+      overflow: visible;
+    }
+
+    .rconn-label {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg);
+      padding: 6px 16px;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .rconn-car {
+      position: absolute;
+      top: -3px;
+      left: -10%;
+      width: 8px; height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 12px 4px rgba(255,255,255,0.6);
+      animation: drivecar 4s ease-in-out infinite;
+    }
+    @keyframes drivecar {
+      0%   { left: -5%; opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { left: 105%; opacity: 0; }
+    }
+
+    /* ── PROCESS ─────────────────────────────────────── */
+    .process {
+      padding: 160px 56px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.04);
+      margin-top: 0;
+    }
+
+    .step {
+      background: var(--bg);
+      padding: 48px 28px;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: background 0.3s;
+      cursor: default;
+    }
+    .step:hover { background: #0f0f0f; }
+    .step:hover .step-bar { width: 100%; }
+
+    .step-bar {
+      height: 2px;
+      background: var(--gold);
+      width: 0;
+      transition: width 0.4s ease;
+      margin-bottom: 32px;
+    }
+
+    .step-num {
+      font-size: 44px;
+      font-weight: 700;
+      color: rgba(201,164,74,0.15);
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── BRANDS ──────────────────────────────────────── */
+    .brands {
+      padding: 120px 56px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .brands-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.04);
+      margin-top: 64px;
+    }
+
+    .brand {
+      background: var(--bg);
+      padding: 60px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      cursor: default;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #2a2a2a;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .brand:hover .brand-name { color: var(--gold); }
+
+    /* ── CTA ─────────────────────────────────────────── */
+    .cta {
+      padding: 180px 56px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(201,164,74,0.04) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .cta-title {
+      font-size: clamp(52px, 9vw, 120px);
+      font-weight: 700;
+      line-height: 0.88;
+      letter-spacing: -0.025em;
+      position: relative;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+    .cta-title .gold { color: var(--gold); }
+
+    .cta-sub {
+      font-size: 17px;
+      color: var(--muted);
+      margin: 28px 0 52px;
+      position: relative;
+      opacity: 0;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      background: var(--gold);
+      color: #000;
+      padding: 18px 52px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      position: relative;
+      opacity: 0;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .cta-btn:hover { background: #e6be6a; transform: translateY(-2px); }
+
+    .cta-contacts {
+      margin-top: 40px;
+      font-size: 13px;
+      color: #333;
+      position: relative;
+      opacity: 0;
+    }
+    .cta-contacts a {
+      color: var(--gold);
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .cta-contacts a:hover { opacity: 0.7; }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      padding: 40px 56px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .f-logo {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+    }
+    .f-logo em { color: #333; font-style: normal; }
+
+    .f-text {
+      font-size: 12px;
+      color: #222;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Letterbox -->
+  <div class="lb lb-top"></div>
+  <div class="lb lb-bot"></div>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-logo">r<em>ICARGO</em></div>
+    <a href="#cta" class="nav-cta">Free Quote</a>
+  </nav>
+
+  <!-- ─── HERO ─────────────────────────────────────────── -->
+  <section class="hero">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-tag">European Vehicle Transport</div>
+      <h1 class="hero-title">
+        <span class="ht-line"><span class="ht-inner">WE MOVE</span></span>
+        <span class="ht-line"><span class="ht-inner" style="color:var(--gold)">EUROPE.</span></span>
+      </h1>
+      <p class="hero-sub">Fast, secure, and reliable vehicle transport across Europe. Weekly departures with real-time tracking.</p>
+      <div class="hero-route">
+        <div class="rdot"></div>
+        <span class="rtxt">Spain</span>
+        <div class="rline"></div>
+        <span class="rtxt">Germany</span>
+        <div class="rdot"></div>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-bar"></div>
+    </div>
+  </section>
+
+  <!-- ─── STATEMENT ─────────────────────────────────────── -->
+  <section class="statement">
+    <div class="statement-inner" id="statement">
+      <span class="st-word">Your</span>
+      <span class="st-word">car.</span>
+      <span class="st-word">Our</span>
+      <span class="st-word">route.</span>
+      <br>
+      <span class="st-word gold">Guaranteed</span>
+      <span class="st-word gold">arrival.</span>
+    </div>
+  </section>
+
+  <!-- ─── STATS ─────────────────────────────────────────── -->
+  <section class="stats">
+    <div class="stat">
+      <div class="stat-n" data-target="2400" data-suffix="+">0</div>
+      <div class="stat-l">Cars Delivered</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" data-target="12" data-suffix="+">0</div>
+      <div class="stat-l">Operating Countries</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" data-target="98" data-suffix="%">0</div>
+      <div class="stat-l">Client Satisfaction</div>
+    </div>
+  </section>
+
+  <!-- ─── ROUTE MAP ─────────────────────────────────────── -->
+  <section class="route-sec">
+    <div class="sec-label">Coverage</div>
+    <h2 class="sec-title">Weekly Departures<br>Across Europe</h2>
+    <div class="route-map">
+      <div class="rpoint">
+        <div class="rpoint-dot"></div>
+        <div class="rpoint-city">Málaga</div>
+        <div class="rpoint-country">Spain · ES</div>
+      </div>
+      <div class="rconn">
+        <div class="rconn-label">7 Days Transit</div>
+        <div class="rconn-car"></div>
+      </div>
+      <div class="rpoint" style="align-items:flex-end">
+        <div class="rpoint-dot"></div>
+        <div class="rpoint-city">München</div>
+        <div class="rpoint-country">Germany · DE</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PROCESS ───────────────────────────────────────── -->
+  <section class="process">
+    <div class="sec-label">How It Works</div>
+    <h2 class="sec-title">Five Steps to<br>Safe Delivery</h2>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-bar"></div>
+        <div class="step-num">01</div>
+        <div class="step-title">Customer Inquiry</div>
+        <div class="step-desc">Tell us about your vehicle and destination.</div>
+      </div>
+      <div class="step">
+        <div class="step-bar"></div>
+        <div class="step-num">02</div>
+        <div class="step-title">Custom Quote</div>
+        <div class="step-desc">Tailored plan and pricing in 24 hours.</div>
+      </div>
+      <div class="step">
+        <div class="step-bar"></div>
+        <div class="step-num">03</div>
+        <div class="step-title">Route Planning</div>
+        <div class="step-desc">Optimal route and departure window confirmed.</div>
+      </div>
+      <div class="step">
+        <div class="step-bar"></div>
+        <div class="step-num">04</div>
+        <div class="step-title">Load & Secure</div>
+        <div class="step-desc">Professional loading with full documentation.</div>
+      </div>
+      <div class="step">
+        <div class="step-bar"></div>
+        <div class="step-num">05</div>
+        <div class="step-title">Live Tracking</div>
+        <div class="step-desc">Real-time updates until safe delivery.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── BRANDS ────────────────────────────────────────── -->
+  <section class="brands">
+    <div class="sec-label">Partners</div>
+    <h2 class="sec-title">Trusted by<br>Major Brands</h2>
+    <div class="brands-grid">
+      <div class="brand"><span class="brand-name">Volkswagen</span></div>
+      <div class="brand"><span class="brand-name">Stellantis</span></div>
+      <div class="brand"><span class="brand-name">Ford</span></div>
+      <div class="brand"><span class="brand-name">BMW</span></div>
+    </div>
+  </section>
+
+  <!-- ─── CTA ───────────────────────────────────────────── -->
+  <section class="cta" id="cta">
+    <div class="cta-glow"></div>
+    <h2 class="cta-title">Ready to<br><span class="gold">Move?</span></h2>
+    <p class="cta-sub">Get your free quote in under 24 hours.</p>
+    <a href="https://ricargo.eu/#reservation-form" target="_blank" class="cta-btn">Request Free Quote</a>
+    <p class="cta-contacts">
+      <a href="tel:+34646741170">+34 646 74 11 70</a>
+      &nbsp;·&nbsp;
+      <a href="mailto:info@ricargo.eu">info@ricargo.eu</a>
+      &nbsp;·&nbsp;
+      Málaga, Spain
+    </p>
+  </section>
+
+  <!-- ─── FOOTER ────────────────────────────────────────── -->
+  <footer>
+    <div class="f-logo">r<em>ICARGO</em></div>
+    <div class="f-text">© 2026 Ricargo Automotive · ricargo.eu</div>
+  </footer>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ── HERO CANVAS: highway-at-night perspective lines ── */
+    (function () {
+      const canvas = document.getElementById('heroCanvas');
+      const ctx    = canvas.getContext('2d');
+      let W, H, lines = [];
+
+      function resize() {
+        W = canvas.width  = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+      }
+
+      function mkLine() {
+        const angle = (Math.random() - 0.5) * Math.PI * 0.18;
+        return {
+          x: W * 0.5 + (Math.random() - 0.5) * W * 0.6,
+          y: H * 0.42,
+          angle,
+          speed:  0.4 + Math.random() * 1.2,
+          len:    40  + Math.random() * 120,
+          alpha:  0,
+          maxAlpha: 0.06 + Math.random() * 0.10,
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.7 ? '#C9A44A' : '#ffffff',
+        };
+      }
+
+      for (let i = 0; i < 60; i++) lines.push(mkLine());
+
+      let t = 0;
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#060606';
+        ctx.fillRect(0, 0, W, H);
+
+        // Centre glow
+        const grd = ctx.createRadialGradient(W*0.55, H*0.45, 0, W*0.55, H*0.45, H*0.55);
+        grd.addColorStop(0,   'rgba(201,164,74,0.06)');
+        grd.addColorStop(0.5, 'rgba(201,164,74,0.02)');
+        grd.addColorStop(1,   'transparent');
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, W, H);
+
+        t += 0.008;
+
+        lines.forEach(l => {
+          l.alpha = Math.sin(t * l.speed + l.phase) * 0.5 + 0.5;
+          l.alpha *= l.maxAlpha;
+
+          const dx = Math.cos(l.angle + Math.PI * 0.5) * l.len;
+          const dy = Math.sin(l.angle + Math.PI * 0.5) * l.len;
+
+          // Perspective stretch from vanishing point
+          const progress = (t * l.speed * 0.3 + l.phase) % 1;
+          const px = l.x + (Math.random() - 0.5) * 0.4;
+          const py = l.y + progress * H * 0.6;
+
+          ctx.save();
+          ctx.globalAlpha = l.alpha * (1 - progress * 0.7);
+          ctx.strokeStyle = l.color;
+          ctx.lineWidth = 0.8 + progress * 1.5;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + dx * progress, py + dy * progress);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+
+    /* ── HERO ENTRANCE ────────────────────────────────── */
+    const heroTL = gsap.timeline({ delay: 0.4 });
+
+    heroTL
+      .to('.hero-tag', { opacity:1, y:0, duration:0.7, ease:'power2.out' })
+      .to('.ht-inner', {
+          y: '0%',
+          duration: 0.9,
+          stagger: 0.18,
+          ease: 'power3.out'
+        }, '-=0.3')
+      .to('.hero-sub',   { opacity:1, duration:0.6, ease:'power2.out' }, '-=0.35')
+      .to('.hero-route', { opacity:1, duration:0.6, ease:'power2.out' }, '-=0.3')
+      .to('.scroll-hint',{ opacity:1, duration:0.6 }, '-=0.2');
+
+    /* Hero parallax */
+    gsap.to('.hero-content', {
+      y: -80,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '.hero',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: true,
+      }
+    });
+
+    /* ── STATEMENT WORDS ───────────────────────────────── */
+    gsap.to('.st-word', {
+      opacity: 1,
+      y: 0,
+      stagger: 0.09,
+      duration: 0.65,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '#statement',
+        start: 'top 72%',
+        toggleActions: 'play none none reverse',
+      }
+    });
+
+    /* ── STATS ─────────────────────────────────────────── */
+    gsap.to('.stat', {
+      opacity: 1,
+      y: 0,
+      stagger: 0.14,
+      duration: 0.6,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '.stats',
+        start: 'top 75%',
+        onEnter: () => {
+          document.querySelectorAll('.stat-n').forEach(el => {
+            const target = +el.dataset.target;
+            const suffix = el.dataset.suffix;
+            let start = 0;
+            const t0 = performance.now();
+            const dur = 2200;
+            (function tick(now) {
+              const p = Math.min((now - t0) / dur, 1);
+              const ease = 1 - Math.pow(1 - p, 3);
+              el.textContent = Math.floor(ease * target) + suffix;
+              if (p < 1) requestAnimationFrame(tick);
+            })(t0);
+          });
+        }
+      }
+    });
+
+    /* ── ROUTE SECTION ─────────────────────────────────── */
+    ScrollTrigger.create({
+      trigger: '.route-sec',
+      start: 'top 70%',
+      onEnter: () => {
+        gsap.to('.route-sec .sec-label', { opacity:1, duration:0.5 });
+        gsap.to('.route-sec .sec-title', { opacity:1, y:0, duration:0.7, delay:0.1 });
+        gsap.to('.route-map', { opacity:1, duration:0.8, delay:0.3 });
+      }
+    });
+
+    /* ── PROCESS ───────────────────────────────────────── */
+    ScrollTrigger.create({
+      trigger: '.process',
+      start: 'top 70%',
+      onEnter: () => {
+        gsap.to('.process .sec-label', { opacity:1, duration:0.5 });
+        gsap.to('.process .sec-title', { opacity:1, y:0, duration:0.7, delay:0.1 });
+      }
+    });
+
+    gsap.to('.step', {
+      opacity: 1,
+      y: 0,
+      stagger: 0.1,
+      duration: 0.55,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '.steps-grid',
+        start: 'top 80%',
+      }
+    });
+
+    /* ── BRANDS ────────────────────────────────────────── */
+    ScrollTrigger.create({
+      trigger: '.brands',
+      start: 'top 72%',
+      onEnter: () => {
+        gsap.to('.brands .sec-label', { opacity:1, duration:0.5 });
+        gsap.to('.brands .sec-title', { opacity:1, y:0, duration:0.7, delay:0.1 });
+      }
+    });
+
+    gsap.to('.brand', {
+      opacity: 1,
+      stagger: 0.1,
+      duration: 0.5,
+      scrollTrigger: {
+        trigger: '.brands-grid',
+        start: 'top 82%',
+      }
+    });
+
+    /* ── CTA ───────────────────────────────────────────── */
+    ScrollTrigger.create({
+      trigger: '.cta',
+      start: 'top 65%',
+      onEnter: () => {
+        gsap.to('.cta-title',    { opacity:1, y:0,  duration:0.8, ease:'power3.out' });
+        gsap.to('.cta-sub',      { opacity:1,       duration:0.6, delay:0.2 });
+        gsap.to('.cta-btn',      { opacity:1,       duration:0.6, delay:0.4 });
+        gsap.to('.cta-contacts', { opacity:1,       duration:0.6, delay:0.6 });
+      }
+    });
+  </script>
+</body>
+</html>

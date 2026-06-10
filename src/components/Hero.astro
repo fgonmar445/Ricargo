@@ -1,0 +1,122 @@
+---
+import type { Translations } from '../i18n/translations';
+interface Props { t: (key: keyof Translations) => string; }
+const { t } = Astro.props;
+---
+
+<section class="hero" aria-label="Hero">
+  <div class="hero-overlay" aria-hidden="true"></div>
+  <div class="hero-content">
+    <h1 class="hero-title">
+      <span class="ht-wrap"><span class="ht-inner">{t('hero.title1')}</span></span>
+      <span class="ht-wrap"><span class="ht-inner accent">{t('hero.title2')}</span></span>
+    </h1>
+    <p class="hero-eyebrow">{t('hero.eyebrow')}</p>
+    <p class="hero-desc">{t('hero.desc')}</p>
+    <div class="hero-route" aria-label={`Route: ${t('hero.origin')} → ${t('hero.destination')}`}>
+      <span class="rdot" aria-hidden="true"></span>
+      <span class="rtxt">{t('hero.origin')}</span>
+      <span class="rline" aria-hidden="true"></span>
+      <span class="rtxt">{t('hero.destination')}</span>
+      <span class="rdot" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="scroll-hint" aria-hidden="true">
+    <div class="scroll-bar"></div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    min-height: 100dvh;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 var(--s14) var(--s24);
+    overflow: hidden;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(to bottom, transparent 70%, rgba(6,6,6,0.35) 100%);
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 820px; }
+  .hero-eyebrow {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-top: var(--s5);
+    margin-bottom: var(--s6);
+    opacity: 0;
+    text-shadow: 0 1px 12px rgba(0,0,0,0.9), 0 0 24px rgba(0,0,0,0.7);
+  }
+  .hero-title {
+    font-size: clamp(52px, 10vw, 120px);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.025em;
+    margin-bottom: var(--s8);
+    text-shadow: 0 2px 16px rgba(0,0,0,0.8);
+  }
+  .ht-wrap { overflow: hidden; display: block; }
+  .ht-inner { display: block; transform: translateY(110%); }
+  .accent { color: var(--gold); }
+  .hero-desc {
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 300;
+    color: var(--text-2);
+    line-height: 1.65;
+    max-width: 420px;
+    opacity: 0;
+  }
+  .hero-route { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s10); opacity: 0; }
+  .rdot { width: 7px; height: 7px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+  .rtxt { font-size: 11px; letter-spacing: 0.22em; color: var(--text-muted); text-transform: uppercase; }
+  .rline { width: 80px; height: 1px; background: linear-gradient(to right, var(--gold), transparent); }
+  .scroll-hint {
+    position: absolute;
+    bottom: var(--s12);
+    right: var(--s14);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s2);
+    opacity: 0;
+  }
+  .scroll-hint span { font-size: 9px; letter-spacing: 0.28em; color: var(--text-muted); text-transform: uppercase; writing-mode: vertical-rl; }
+  .scroll-bar { width: 1px; height: 52px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollpulse 2.4s ease-in-out infinite; }
+  @keyframes scrollpulse {
+    0%, 100% { opacity: 0.2; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(0.75); }
+  }
+  @media (max-width: 767px) {
+    .hero { padding: 0 var(--s6) var(--s20); }
+    .scroll-hint { display: none; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) {
+    document.querySelectorAll<HTMLElement>('.ht-inner, .hero-eyebrow, .hero-desc, .hero-route, .scroll-hint')
+      .forEach(el => { el.style.opacity = '1'; el.style.transform = 'none'; });
+  } else {
+    gsap.timeline({ delay: 0.2 })
+      .to('.ht-inner', { y: '0%', duration: 0.85, stagger: 0.16, ease: 'power3.out' })
+      .to('.hero-eyebrow', { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.2')
+      .to('.hero-desc', { opacity: 1, duration: 0.55, ease: 'power2.out' }, '-=0.3')
+      .to('.hero-route', { opacity: 1, duration: 0.5, ease: 'power2.out' }, '-=0.25')
+      .to('.scroll-hint', { opacity: 1, duration: 0.5 }, '-=0.1');
+    gsap.to('.hero-content', {
+      y: -80, opacity: 0, ease: 'power1.in',
+      scrollTrigger: { trigger: '.hero', start: '50% top', end: 'bottom top', scrub: true },
+    });
+  }
+</script>

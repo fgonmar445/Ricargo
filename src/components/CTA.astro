@@ -1,0 +1,56 @@
+---
+import type { Translations } from '../i18n/translations';
+interface Props { t: (key: keyof Translations) => string; }
+const { t } = Astro.props;
+---
+
+<section class="cta-section" aria-label="Call to action">
+  <div class="cta-glow" aria-hidden="true"></div>
+  <h2 class="cta-title">
+    {t('cta.title1')}<br /><span class="accent">{t('cta.title2')}</span>
+  </h2>
+  <p class="cta-sub">{t('cta.sub')}</p>
+  <a href="#contact" class="cta-btn">{t('cta.btn')}</a>
+  <p class="cta-contacts">
+    <a href="tel:+34646741170">+34 646 74 11 70</a>
+    &nbsp;·&nbsp;
+    <a href="mailto:info@ricargo.eu">info@ricargo.eu</a>
+  </p>
+</section>
+
+<style>
+  .cta-section { padding: var(--s40) var(--s14); text-align: center; position: relative; overflow: hidden; border-top: 1px solid var(--border); }
+  .cta-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(201,164,74,0.04), transparent 65%); pointer-events: none; }
+  .cta-title { font-size: clamp(48px, 9vw, 112px); font-weight: 700; line-height: 0.88; letter-spacing: -0.025em; position: relative; opacity: 0; transform: translateY(32px); }
+  .accent { color: var(--gold); }
+  .cta-sub { font-size: 17px; color: var(--text-muted); margin: var(--s6) 0 var(--s12); position: relative; opacity: 0; }
+  .cta-btn {
+    display: inline-flex; align-items: center; background: var(--gold); color: #000;
+    padding: 0 var(--s12); height: 56px; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none;
+    position: relative; opacity: 0;
+    transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .cta-btn:hover { background: var(--gold-hover); transform: translateY(-2px); }
+  .cta-contacts { margin-top: var(--s8); font-size: 14px; color: var(--text-muted); position: relative; opacity: 0; }
+  .cta-contacts a { color: var(--gold); text-decoration: none; transition: opacity var(--dur-fast) var(--ease-out); }
+  .cta-contacts a:hover { opacity: 0.75; }
+  @media (max-width: 767px) { .cta-section { padding: var(--s32) var(--s6); } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const d = (v: number) => prefersReduced ? 0 : v;
+  ScrollTrigger.create({
+    trigger: '.cta-section', start: 'top 65%',
+    onEnter: () => {
+      gsap.to('.cta-title',    { opacity: 1, y: 0, duration: d(0.75), ease: 'power3.out' });
+      gsap.to('.cta-sub',      { opacity: 1,       duration: d(0.55), delay: 0.18 });
+      gsap.to('.cta-btn',      { opacity: 1,       duration: d(0.55), delay: 0.32 });
+      gsap.to('.cta-contacts', { opacity: 1,       duration: d(0.55), delay: 0.46 });
+    },
+  });
+</script>

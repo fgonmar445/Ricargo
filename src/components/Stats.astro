@@ -1,0 +1,55 @@
+---
+import type { Translations } from '../i18n/translations';
+interface Props { t: (key: keyof Translations) => string; }
+const { t } = Astro.props;
+const stats = [
+  { target: 2400, suffix: '+', labelKey: 'stats.cars' as keyof Translations },
+  { target: 12,   suffix: '+', labelKey: 'stats.countries' as keyof Translations },
+  { target: 98,   suffix: '%', labelKey: 'stats.satisfaction' as keyof Translations },
+];
+---
+
+<section class="stats-section" aria-label="Track record">
+  <div class="stats-grid">
+    {stats.map(s => (
+      <div class="stat-card">
+        <div class="stat-number" data-target={s.target} data-suffix={s.suffix} aria-label={`${s.target}${s.suffix} ${t(s.labelKey)}`}>0{s.suffix}</div>
+        <div class="stat-label">{t(s.labelKey)}</div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .stats-section { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .stats-grid { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+  .stat-card { padding: var(--s20) var(--s14); border-bottom: 1px solid var(--border); opacity: 0; transform: translateY(24px); }
+  @media (min-width: 768px) { .stat-card { border-bottom: none; border-right: 1px solid var(--border); } .stat-card:last-child { border-right: none; } }
+  .stat-number { font-variant-numeric: tabular-nums; font-size: clamp(48px, 6vw, 88px); font-weight: 700; color: var(--gold); letter-spacing: -0.03em; line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.18em; margin-top: var(--s3); }
+  @media (max-width: 767px) { .stat-card { padding: var(--s16) var(--s6); } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function animateCounters() {
+    document.querySelectorAll<HTMLElement>('.stat-number').forEach(el => {
+      const target = Number(el.dataset.target), suffix = el.dataset.suffix ?? '';
+      if (prefersReduced) { el.textContent = target + suffix; return; }
+      const t0 = performance.now(), dur = 2000;
+      (function tick(now: number) {
+        const p = Math.min((now - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.floor(e * target) + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    });
+  }
+  gsap.to('.stat-card', {
+    opacity: 1, y: 0, stagger: 0.12, duration: prefersReduced ? 0 : 0.55, ease: 'power2.out',
+    scrollTrigger: { trigger: '.stats-section', start: 'top 75%', onEnter: animateCounters },
+  });
+</script>

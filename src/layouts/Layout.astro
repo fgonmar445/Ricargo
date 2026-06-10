@@ -1,0 +1,96 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: string;
+}
+
+const {
+  title = 'RICARGO — Premium Car Transport Europe',
+  description = 'Fast, secure, and reliable vehicle transport across Europe. Weekly departures Spain–Germany with real-time tracking.',
+  lang = 'es',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ricargo.eu" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to content</a>
+
+    <!-- Global cinematic video background -->
+    <video
+      id="bgVideo"
+      muted
+      playsinline
+      preload="auto"
+      aria-hidden="true"
+      tabindex="-1"
+    >
+      <source src="/video/camion_scroll.mp4" type="video/mp4" />
+    </video>
+
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  @import '../styles/global.css';
+</style>
+
+<script>
+  const video = document.getElementById('bgVideo') as HTMLVideoElement;
+  if (!video) throw new Error('bgVideo not found');
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  video.addEventListener('loadedmetadata', () => {
+    const dur = video.duration;
+    if (!dur || prefersReduced) return;
+
+    // Every frame is a keyframe — seeking is instant.
+    // Use rAF to write currentTime at display refresh rate,
+    // reading scroll position fresh each frame.
+    let rafId = 0;
+    let lastTime = -1;
+
+    const tick = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll > 0) {
+        const t = Math.min((window.scrollY / maxScroll) * dur, dur);
+        // Only seek if changed (avoids redundant decodes)
+        if (Math.abs(t - lastTime) > 0.01) {
+          video.currentTime = t;
+          lastTime = t;
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelAnimationFrame(rafId);
+      else rafId = requestAnimationFrame(tick);
+    });
+  });
+
+  video.load();
+</script>

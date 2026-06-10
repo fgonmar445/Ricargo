@@ -1,0 +1,199 @@
+---
+import type { Translations } from '../i18n/translations';
+interface Props { t: (key: keyof Translations) => string; }
+const { t } = Astro.props;
+const [titleLine1, titleLine2] = t('contact.title').split('\n');
+const vtOptions = [
+  ['car','vt.car'],['suv','vt.suv'],['coupe','vt.coupe'],['convertible','vt.convertible'],
+  ['van','vt.van'],['pickup','vt.pickup'],['motorcycle','vt.motorcycle'],
+  ['luxury','vt.luxury'],['electric','vt.electric'],['multiple','vt.multiple'],['other','vt.other'],
+] as const;
+---
+
+<section class="contact-section" id="contact" aria-label="Contact and quote request">
+  <p class="eyebrow">{t('contact.eyebrow')}</p>
+  <h2 class="section-title">{titleLine1}<br />{titleLine2}</h2>
+
+  <div class="contact-grid">
+    <div class="contact-info">
+      <p>{t('contact.info')}</p>
+      <div class="contact-item">
+        <span class="contact-label">{t('contact.phone_label')}</span>
+        <a href="tel:+34646741170" class="contact-link">+34 646 74 11 70</a>
+      </div>
+      <div class="contact-item">
+        <span class="contact-label">{t('contact.email_label')}</span>
+        <a href="mailto:info@ricargo.eu" class="contact-link">info@ricargo.eu</a>
+      </div>
+      <div class="contact-item">
+        <span class="contact-label">{t('contact.office_label')}</span>
+        <p class="contact-address">C. Tres de Abril 1979, Office 13-1<br />Carretera de Cádiz, 29004 Málaga</p>
+      </div>
+    </div>
+
+    <form class="form" id="quoteForm" novalidate aria-label="Quote request form">
+      <div class="form-success" id="formSuccess" role="alert" aria-live="polite" data-msg={t('contact.success')}></div>
+
+      <div class="form-row">
+        <div class="form-group" id="fg-name">
+          <label class="form-label" for="name">{t('contact.name')} <span class="req" aria-hidden="true">*</span></label>
+          <input class="form-input" id="name" name="name" type="text" required autocomplete="name"
+            aria-required="true" aria-describedby="name-error" placeholder="Juan García" />
+          <span class="form-error" id="name-error" role="alert" data-msg={t('contact.err.name')}></span>
+        </div>
+        <div class="form-group" id="fg-email">
+          <label class="form-label" for="email">{t('contact.email')} <span class="req" aria-hidden="true">*</span></label>
+          <input class="form-input" id="email" name="email" type="email" required autocomplete="email"
+            aria-required="true" aria-describedby="email-error" placeholder="juan@example.com" />
+          <span class="form-error" id="email-error" role="alert" data-msg={t('contact.err.email')}></span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="phone">{t('contact.phone')}</label>
+          <input class="form-input" id="phone" name="phone" type="tel" autocomplete="tel"
+            aria-describedby="phone-hint" placeholder="+34 600 000 000" />
+          <span class="form-hint" id="phone-hint">{t('contact.phone_hint')}</span>
+        </div>
+        <div class="form-group" id="fg-vehicle">
+          <label class="form-label" for="vehicle">{t('contact.vehicle')} <span class="req" aria-hidden="true">*</span></label>
+          <select class="form-input form-select" id="vehicle" name="vehicle" required
+            aria-required="true" aria-describedby="vehicle-error">
+            <option value="" disabled selected>{t('contact.vehicle_placeholder')}</option>
+            {vtOptions.map(([val, key]) => (
+              <option value={val}>{t(key)}</option>
+            ))}
+          </select>
+          <span class="form-error" id="vehicle-error" role="alert" data-msg={t('contact.err.vehicle')}></span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="pickup">{t('contact.pickup')} <span class="req" aria-hidden="true">*</span></label>
+          <input class="form-input" id="pickup" name="pickup" type="text" required aria-required="true" placeholder={t('contact.location_ph')} />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="dropoff">{t('contact.dropoff')} <span class="req" aria-hidden="true">*</span></label>
+          <input class="form-input" id="dropoff" name="dropoff" type="text" required aria-required="true" placeholder={t('contact.location_ph')} />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="message">{t('contact.message')}</label>
+        <textarea class="form-textarea" id="message" name="message" placeholder={t('contact.message_ph')}></textarea>
+      </div>
+
+      <button class="form-submit" type="submit" id="submitBtn"
+        data-submit={t('contact.submit')}
+        data-sending={t('contact.sending')}>
+        <span id="submitLabel">{t('contact.submit')}</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<style>
+  .contact-section { padding: var(--s40) var(--s14); border-top: 1px solid var(--border); }
+  .contact-grid { display: grid; grid-template-columns: 1fr; gap: var(--s20); margin-top: var(--s16); }
+  @media (min-width: 1024px) { .contact-grid { grid-template-columns: 1fr 1fr; } }
+  .contact-info > p { font-size: 16px; color: var(--text-2); line-height: 1.65; max-width: 400px; margin-bottom: var(--s8); }
+  .contact-item { margin-bottom: var(--s6); }
+  .contact-label { font-size: 10px; letter-spacing: 0.2em; color: var(--text-muted); text-transform: uppercase; display: block; margin-bottom: var(--s2); }
+  .contact-link { font-size: 15px; color: var(--text-2); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; transition: color var(--dur-fast) var(--ease-out); }
+  .contact-link:hover { color: var(--gold); }
+  .contact-address { font-size: 15px; color: var(--text-2); line-height: 1.6; }
+  .form { display: flex; flex-direction: column; gap: var(--s5); }
+  .form-row { display: grid; grid-template-columns: 1fr; gap: var(--s5); }
+  @media (min-width: 640px) { .form-row { grid-template-columns: 1fr 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: var(--s2); }
+  .form-label { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: var(--text-2); text-transform: uppercase; }
+  .req { color: var(--gold); margin-left: 2px; }
+  .form-input, .form-textarea {
+    background: var(--bg-3); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text); font-family: inherit; font-size: 15px;
+    padding: 0 var(--s4); height: 48px; width: 100%; outline: none;
+    transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+  }
+  .form-textarea { height: auto; min-height: 112px; padding: var(--s3) var(--s4); resize: vertical; }
+  .form-input:focus, .form-textarea:focus { border-color: var(--gold); background: var(--bg-2); }
+  .form-input::placeholder, .form-textarea::placeholder { color: var(--text-muted); }
+  .form-select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C9A44A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right var(--s4) center; padding-right: var(--s10); cursor: pointer; }
+  .form-select option { background: var(--bg-3); color: var(--text); }
+  .form-hint { font-size: 12px; color: var(--text-muted); }
+  .form-error { font-size: 12px; color: var(--error); display: none; }
+  .form-group.has-error .form-input, .form-group.has-error .form-select { border-color: var(--error); }
+  .form-group.has-error .form-error { display: block; }
+  .form-submit {
+    background: var(--gold); color: #000; border: none;
+    padding: 0 var(--s10); height: 52px; font-family: inherit;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; align-self: flex-start; display: inline-flex; align-items: center;
+    transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .form-submit:hover:not(:disabled) { background: var(--gold-hover); transform: translateY(-1px); }
+  .form-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .form-success { display: none; padding: var(--s6); border: 1px solid var(--success); background: rgba(74,222,128,0.06); color: var(--success); font-size: 14px; }
+  @media (max-width: 767px) { .contact-section { padding: var(--s32) var(--s6); } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const d = (v: number) => prefersReduced ? 0 : v;
+
+  ScrollTrigger.create({
+    trigger: '.contact-section', start: 'top 70%',
+    onEnter: () => {
+      gsap.to('.contact-section .eyebrow',       { opacity: 1,       duration: d(0.4) });
+      gsap.to('.contact-section .section-title', { opacity: 1, y: 0, duration: d(0.65), delay: 0.1 });
+    },
+  });
+
+  // Populate error messages from data attributes
+  document.querySelectorAll<HTMLElement>('.form-error').forEach(el => {
+    if (el.dataset.msg) el.textContent = el.dataset.msg;
+  });
+  const successEl = document.getElementById('formSuccess') as HTMLElement;
+  if (successEl?.dataset.msg) successEl.textContent = successEl.dataset.msg;
+
+  type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+  const form    = document.getElementById('quoteForm') as HTMLFormElement;
+  const btn     = document.getElementById('submitBtn') as HTMLButtonElement;
+  const lbl     = document.getElementById('submitLabel') as HTMLSpanElement;
+
+  function validate(input: Field) {
+    const group = input.closest('.form-group') as HTMLElement | null;
+    if (!group) return true;
+    const valid = input.checkValidity();
+    group.classList.toggle('has-error', !valid);
+    return valid;
+  }
+
+  form.querySelectorAll<Field>('[required]').forEach(input => {
+    input.addEventListener('blur',   () => validate(input));
+    input.addEventListener('change', () => { if (input.value.trim()) input.closest('.form-group')?.classList.remove('has-error'); });
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let allValid = true;
+    let firstInvalid: Field | null = null;
+    form.querySelectorAll<Field>('[required]').forEach(input => {
+      const ok = validate(input);
+      if (!ok && !firstInvalid) firstInvalid = input;
+      if (!ok) allValid = false;
+    });
+    if (!allValid) { firstInvalid?.focus(); return; }
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    lbl.textContent = btn.dataset.sending ?? '…';
+    await new Promise(r => setTimeout(r, 1400));
+    form.style.display = 'none';
+    successEl.style.display = 'block';
+    successEl.focus();
+  });
+</script>

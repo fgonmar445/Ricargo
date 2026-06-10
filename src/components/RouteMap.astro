@@ -1,0 +1,78 @@
+---
+import type { Translations } from '../i18n/translations';
+interface Props { t: (key: keyof Translations) => string; }
+const { t } = Astro.props;
+const [titleLine1, titleLine2] = t('route.title').split('\n');
+---
+
+<section class="route-section" aria-label="Route coverage">
+  <p class="eyebrow">{t('route.eyebrow')}</p>
+  <h2 class="section-title">{titleLine1}<br />{titleLine2}</h2>
+  <div class="route-map" aria-label="Route from Málaga Spain to München Germany">
+    <div class="rpoint">
+      <div class="rpoint-dot" aria-hidden="true"></div>
+      <div class="rpoint-city">{t('route.origin')}</div>
+      <div class="rpoint-country">{t('route.origin_country')}</div>
+    </div>
+    <div class="rconn" aria-hidden="true">
+      <div class="rconn-line"><div class="rconn-car"></div></div>
+      <div class="rconn-label">{t('route.transit')}</div>
+    </div>
+    <div class="rpoint rpoint-right">
+      <div class="rpoint-dot" aria-hidden="true"></div>
+      <div class="rpoint-city">{t('route.destination')}</div>
+      <div class="rpoint-country">{t('route.destination_country')}</div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .route-section { padding: var(--s40) var(--s14); border-top: 1px solid var(--border); }
+  .route-map {
+    display: flex; flex-direction: column; align-items: center; gap: var(--s8);
+    margin-top: var(--s16);
+  }
+  @media (min-width: 768px) { .route-map { flex-direction: row; justify-content: center; gap: var(--s10); } }
+  .rpoint { text-align: center; opacity: 0; transform: translateY(16px); }
+  .rpoint-dot {
+    width: 14px; height: 14px; background: var(--gold); border-radius: 50%;
+    margin: 0 auto var(--s3);
+    box-shadow: 0 0 0 0 rgba(201,164,74,0.4);
+    animation: pulse 2.4s ease-out infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(201,164,74,0.4); }
+    70%  { box-shadow: 0 0 0 12px rgba(201,164,74,0); }
+    100% { box-shadow: 0 0 0 0 rgba(201,164,74,0); }
+  }
+  .rpoint-city { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; text-shadow: 0 1px 10px rgba(0,0,0,0.9); }
+  .rpoint-country { font-size: 11px; letter-spacing: 0.2em; color: var(--text-2); text-transform: uppercase; margin-top: var(--s1); text-shadow: 0 1px 8px rgba(0,0,0,0.9); }
+  .rconn { display: flex; flex-direction: column; align-items: center; gap: var(--s3); flex: 1; max-width: 320px; opacity: 0; }
+  .rconn-line { width: 100%; height: 1px; background: var(--border); position: relative; overflow: hidden; }
+  .rconn-car {
+    position: absolute; top: -3px; left: -8%;
+    width: 8%; height: 7px;
+    background: var(--gold); border-radius: 2px;
+    animation: cartravel 4s linear infinite;
+  }
+  @keyframes cartravel { from { left: -8%; } to { left: 108%; } }
+  .rconn-label { font-size: 10px; letter-spacing: 0.24em; color: var(--text-2); text-transform: uppercase; text-shadow: 0 1px 8px rgba(0,0,0,0.9); }
+  @media (max-width: 767px) { .route-section { padding: var(--s32) var(--s6); } .rconn { max-width: 2px; min-height: 80px; } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const d = (v: number) => prefersReduced ? 0 : v;
+  ScrollTrigger.create({
+    trigger: '.route-section', start: 'top 72%',
+    onEnter: () => {
+      gsap.to('.route-section .eyebrow',       { opacity: 1,       duration: d(0.4) });
+      gsap.to('.route-section .section-title', { opacity: 1, y: 0, duration: d(0.65), delay: 0.1 });
+      gsap.to('.rpoint', { opacity: 1, y: 0, stagger: 0.15, duration: d(0.55), delay: 0.2 });
+      gsap.to('.rconn',  { opacity: 1,       duration: d(0.55), delay: 0.45 });
+    },
+  });
+</script>

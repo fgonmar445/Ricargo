@@ -1,0 +1,61 @@
+---
+import type { Translations } from '../i18n/translations';
+interface Props { t: (key: keyof Translations) => string; }
+const { t } = Astro.props;
+const [titleLine1, titleLine2] = t('brands.title').split('\n');
+const brands = [
+  { name: 'BMW',        logo: '/bmw.png' },
+  { name: 'Ford',       logo: '/ford.png' },
+  { name: 'Volkswagen', logo: '/volkswagen.png' },
+  { name: 'Stellantis', logo: null },
+];
+---
+
+<section class="brands-section" aria-label="Trusted partners">
+  <p class="eyebrow">{t('brands.eyebrow')}</p>
+  <h2 class="section-title">{titleLine1}<br />{titleLine2}</h2>
+  <div class="brands-grid" role="list" aria-label="Partner brands">
+    {brands.map(({ name, logo }) => (
+      <div class="brand-card" role="listitem">
+        {logo
+          ? <img src={logo} alt={name} class="brand-logo" width="120" height="60" loading="lazy" />
+          : <span class="brand-name">{name}</span>
+        }
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .brands-section { padding: var(--s32) var(--s14); border-top: 1px solid var(--border); }
+  .brands-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); margin-top: var(--s16); }
+  @media (min-width: 768px) { .brands-grid { grid-template-columns: repeat(4, 1fr); } }
+  .brand-card {
+    background: rgba(6,6,6,0.55); padding: var(--s14) var(--s10);
+    display: flex; align-items: center; justify-content: center;
+    min-height: 110px; opacity: 0;
+    transition: background var(--dur-base) var(--ease-out);
+  }
+  .brand-card:hover { background: rgba(13,13,13,0.8); }
+  .brand-card:hover .brand-logo { filter: brightness(1) invert(1); }
+  .brand-card:hover .brand-name  { color: var(--gold); }
+  .brand-logo { width: 120px; height: 60px; object-fit: contain; filter: brightness(0) invert(0.55); transition: filter var(--dur-base) var(--ease-out); }
+  .brand-name { font-size: 14px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; transition: color var(--dur-base) var(--ease-out); }
+  @media (max-width: 767px) { .brands-section { padding: var(--s24) var(--s6); } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const d = (v: number) => prefersReduced ? 0 : v;
+  ScrollTrigger.create({
+    trigger: '.brands-section', start: 'top 72%',
+    onEnter: () => {
+      gsap.to('.brands-section .eyebrow',       { opacity: 1,       duration: d(0.4) });
+      gsap.to('.brands-section .section-title', { opacity: 1, y: 0, duration: d(0.65), delay: 0.1 });
+    },
+  });
+  gsap.to('.brand-card', { opacity: 1, stagger: 0.09, duration: d(0.45), scrollTrigger: { trigger: '.brands-grid', start: 'top 82%' } });
+</script>

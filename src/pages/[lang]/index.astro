@@ -1,0 +1,38 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Hero from '../../components/Hero.astro';
+import Statement from '../../components/Statement.astro';
+import Stats from '../../components/Stats.astro';
+import RouteMap from '../../components/RouteMap.astro';
+import Process from '../../components/Process.astro';
+import Brands from '../../components/Brands.astro';
+import Contact from '../../components/Contact.astro';
+import CTA from '../../components/CTA.astro';
+import Footer from '../../components/Footer.astro';
+import { useTranslations, languages, type Lang } from '../../i18n/translations';
+
+export function getStaticPaths() {
+  return Object.keys(languages)
+    .filter(l => l !== 'es')
+    .map(lang => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Lang };
+const t = useTranslations(lang);
+---
+
+<Layout lang={lang}>
+  <Nav t={t} lang={lang} />
+  <main id="main-content">
+    <Hero t={t} />
+    <Statement t={t} />
+    <Stats t={t} />
+    <RouteMap t={t} />
+    <Process t={t} />
+    <Brands t={t} />
+    <Contact t={t} />
+    <CTA t={t} />
+  </main>
+  <Footer t={t} lang={lang} />
+</Layout>

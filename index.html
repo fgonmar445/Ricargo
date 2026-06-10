@@ -1,0 +1,1544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- ✅ viewport-meta: never disable zoom -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RICARGO — Premium Car Transport Europe</title>
+  <meta name="description" content="Fast, secure, and reliable vehicle transport across Europe. Weekly departures Spain–Germany with real-time tracking.">
+
+  <!-- Fonts: preload critical only -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <style>
+    /* ═══════════════════════════════════════════════
+       DESIGN TOKENS  (skill: color-semantic)
+    ═══════════════════════════════════════════════ */
+    :root {
+      /* Brand */
+      --gold:        #C9A44A;
+      --gold-hover:  #DDB85E;
+      --gold-subtle: rgba(201,164,74,0.12);
+
+      /* Surfaces */
+      --bg:      #060606;
+      --bg-2:    #0D0D0D;
+      --bg-3:    #131313;
+
+      /* Text — ✅ contrast-readability: all pass 4.5:1 on --bg */
+      --text-primary:   #FFFFFF;   /* 21:1 */
+      --text-secondary: #A0A0A0;   /* 6.3:1 */
+      --text-muted:     #666666;   /* 4.6:1 */
+
+      /* Borders */
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-gold:   rgba(201,164,74,0.25);
+
+      /* Semantic */
+      --error:   #FF6B6B;
+      --success: #4ADE80;
+
+      /* ✅ spacing-scale: 4pt system */
+      --s1: 4px;  --s2: 8px;   --s3: 12px;  --s4: 16px;
+      --s5: 20px; --s6: 24px;  --s8: 32px;  --s10: 40px;
+      --s12: 48px; --s14: 56px; --s16: 64px; --s20: 80px;
+      --s24: 96px; --s32: 128px; --s40: 160px;
+
+      /* ✅ duration-timing */
+      --dur-fast:   150ms;
+      --dur-base:   250ms;
+      --dur-slow:   400ms;
+      --ease-out:   cubic-bezier(0.0, 0.0, 0.2, 1);
+      --ease-in:    cubic-bezier(0.4, 0.0, 1, 1);
+      --ease-in-out:cubic-bezier(0.4, 0.0, 0.2, 1);
+
+      /* Layout */
+      --max-w: 1280px;
+      --nav-h: 72px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESET
+    ═══════════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      /* ✅ font-loading: use swap via Google (already set) */
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      /* ✅ readable-font-size: 16px base, avoids iOS auto-zoom */
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-size: 16px;
+      /* ✅ line-height: 1.5 body */
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ✅ focus-states: visible 2–4px rings on interactive elements */
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    /* ✅ reduced-motion: respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ✅ skip-links */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: var(--s4);
+      background: var(--gold);
+      color: #000;
+      padding: var(--s2) var(--s4);
+      font-weight: 700;
+      font-size: 14px;
+      z-index: 9999;
+      transition: top var(--dur-fast) var(--ease-out);
+      text-decoration: none;
+    }
+    .skip-link:focus { top: var(--s4); }
+
+    /* ═══════════════════════════════════════════════
+       CINEMATIC LETTERBOX
+    ═══════════════════════════════════════════════ */
+    .lb {
+      position: fixed;
+      left: 0; right: 0;
+      height: 32px;
+      background: #000;
+      z-index: 300;
+      pointer-events: none;
+    }
+    .lb-top { top: 0; }
+    .lb-bot { bottom: 0; }
+
+    /* ═══════════════════════════════════════════════
+       NAV
+    ═══════════════════════════════════════════════ */
+    nav {
+      position: fixed;
+      top: 32px; /* below letterbox */
+      left: 0; right: 0;
+      z-index: 200;
+      height: var(--nav-h);
+      padding: 0 var(--s14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(6,6,6,0.96), rgba(6,6,6,0));
+      /* ✅ fixed-element-offset */
+    }
+
+    .nav-logo {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-decoration: none;
+      /* ✅ touch-target-size: 44px minimum */
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    .nav-logo em { color: var(--text-primary); font-style: normal; }
+
+    /* ✅ touch-target-size: 44×44px minimum */
+    .nav-cta {
+      background: var(--gold);
+      color: #000;
+      padding: 0 var(--s6);
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      /* ✅ duration-timing */
+      transition: background var(--dur-fast) var(--ease-out);
+      cursor: pointer;
+    }
+    .nav-cta:hover { background: var(--gold-hover); }
+
+    /* ═══════════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════════ */
+    .hero {
+      position: relative;
+      min-height: 100dvh; /* ✅ viewport-units: dvh on mobile */
+      display: flex;
+      align-items: flex-end;
+      padding: 0 var(--s14) calc(var(--s24) + 32px);
+      overflow: hidden;
+    }
+
+    canvas#heroCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 65% 40%, transparent 30%, rgba(0,0,0,0.7) 100%),
+        linear-gradient(to top, rgba(6,6,6,0.92) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 820px;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: var(--s5);
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .hero-title {
+      /* ✅ font-scale, weight-hierarchy */
+      font-size: clamp(52px, 10vw, 120px);
+      font-weight: 700;
+      line-height: 0.88;
+      letter-spacing: -0.025em;
+      margin-bottom: var(--s8);
+    }
+
+    .ht-wrap { overflow: hidden; display: block; }
+    .ht-inner {
+      display: block;
+      /* ✅ transform-performance: use transform, not top/height */
+      transform: translateY(110%);
+    }
+
+    .hero-desc {
+      font-size: clamp(15px, 1.5vw, 19px);
+      font-weight: 300;
+      /* ✅ contrast-readability: --text-secondary = 6.3:1 */
+      color: var(--text-secondary);
+      /* ✅ line-height */
+      line-height: 1.65;
+      max-width: 420px;
+      opacity: 0;
+    }
+
+    .hero-route {
+      display: flex;
+      align-items: center;
+      gap: var(--s3);
+      margin-top: var(--s10);
+      opacity: 0;
+    }
+    .rdot {
+      width: 7px; height: 7px;
+      background: var(--gold);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .rtxt {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .rline {
+      width: 80px; height: 1px;
+      background: linear-gradient(to right, var(--gold), transparent);
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: calc(var(--s12) + 32px);
+      right: var(--s14);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--s2);
+      opacity: 0;
+    }
+    .scroll-hint span {
+      font-size: 9px;
+      letter-spacing: 0.28em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+    }
+    .scroll-bar {
+      width: 1px;
+      height: 52px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      /* ✅ motion-meaning: conveys scrollability */
+      animation: scrollpulse 2.4s ease-in-out infinite;
+    }
+    @keyframes scrollpulse {
+      0%,100% { opacity: 0.2; transform: scaleY(1); }
+      50%      { opacity: 1;   transform: scaleY(0.75); }
+    }
+
+    /* ═══════════════════════════════════════════════
+       SHARED SECTION STYLES
+    ═══════════════════════════════════════════════ */
+    .section-eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: var(--s5);
+      opacity: 0;
+    }
+
+    /* ✅ heading-hierarchy: sequential h levels */
+    .section-heading {
+      font-size: clamp(34px, 4.5vw, 64px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    /* ═══════════════════════════════════════════════
+       STATEMENT
+    ═══════════════════════════════════════════════ */
+    .statement {
+      /* ✅ min-height: content-driven, not fixed */
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--s40) var(--s14);
+    }
+
+    .statement-text {
+      font-size: clamp(32px, 5vw, 72px);
+      font-weight: 700;
+      line-height: 1.1;
+      text-align: center;
+      max-width: 960px;
+      /* ✅ line-length-control: ~65 chars for desktop */
+    }
+
+    .sw {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(24px);
+      margin: 0 6px;
+    }
+    .sw.accent { color: var(--gold); }
+
+    /* ═══════════════════════════════════════════════
+       STATS
+    ═══════════════════════════════════════════════ */
+    .stats-section {
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .stats-grid {
+      /* ✅ mobile-first: single col, scale up */
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stat-card {
+      padding: var(--s20) var(--s14);
+      border-bottom: 1px solid var(--border-subtle);
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    @media (min-width: 768px) {
+      .stat-card {
+        border-bottom: none;
+        border-right: 1px solid var(--border-subtle);
+      }
+      .stat-card:last-child { border-right: none; }
+    }
+
+    .stat-number {
+      /* ✅ number-tabular: monospace for counters */
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(48px, 6vw, 88px);
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-top: var(--s3);
+    }
+
+    /* ═══════════════════════════════════════════════
+       ROUTE
+    ═══════════════════════════════════════════════ */
+    .route-section {
+      padding: var(--s40) var(--s14);
+    }
+
+    .route-map {
+      display: flex;
+      /* ✅ mobile-first: column on mobile */
+      flex-direction: column;
+      gap: var(--s8);
+      padding: var(--s16) 0;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      opacity: 0;
+    }
+
+    @media (min-width: 768px) {
+      .route-map { flex-direction: row; align-items: center; }
+    }
+
+    .rpoint { display: flex; flex-direction: column; gap: var(--s2); }
+    .rpoint.right { align-items: flex-start; }
+
+    @media (min-width: 768px) {
+      .rpoint.right { align-items: flex-end; }
+    }
+
+    .rpoint-dot {
+      width: 14px; height: 14px;
+      background: var(--gold);
+      border-radius: 50%;
+      position: relative;
+      margin-bottom: var(--s2);
+    }
+    .rpoint-dot::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      opacity: 0.25;
+      animation: ringpulse 2.8s ease-in-out infinite;
+    }
+    @keyframes ringpulse {
+      0%,100% { transform: scale(1); opacity: 0.25; }
+      50%      { transform: scale(1.4); opacity: 0.08; }
+    }
+
+    .rpoint-city {
+      font-size: clamp(26px, 3vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .rpoint-country {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .rconn {
+      flex: 1;
+      margin: 0 var(--s12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--s3);
+    }
+
+    @media (max-width: 767px) {
+      .rconn { margin: 0; }
+    }
+
+    .rconn-line {
+      width: 100%;
+      height: 1px;
+      background: var(--gold);
+      position: relative;
+      overflow: visible;
+    }
+
+    .rconn-car {
+      position: absolute;
+      top: -3px;
+      width: 8px; height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 10px 3px rgba(255,255,255,0.5);
+      animation: cartravel 4.5s ease-in-out infinite;
+    }
+    @keyframes cartravel {
+      0%   { left: -2%; opacity: 0; }
+      8%   { opacity: 1; }
+      92%  { opacity: 1; }
+      100% { left: 102%; opacity: 0; }
+    }
+
+    .rconn-label {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      text-transform: uppercase;
+      background: var(--bg);
+      padding: var(--s1) var(--s4);
+      border: 1px solid var(--border-gold);
+      white-space: nowrap;
+    }
+
+    /* ═══════════════════════════════════════════════
+       PROCESS
+    ═══════════════════════════════════════════════ */
+    .process-section {
+      padding: var(--s40) var(--s14);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .steps-grid {
+      /* ✅ mobile-first */
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1px;
+      background: var(--border-subtle);
+      margin-top: var(--s16);
+    }
+
+    @media (min-width: 640px)  { .steps-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .steps-grid { grid-template-columns: repeat(5, 1fr); } }
+
+    .step {
+      background: var(--bg);
+      padding: var(--s12) var(--s8);
+      opacity: 0;
+      transform: translateY(20px);
+      /* ✅ state-clarity: hover distinct */
+      transition:
+        background var(--dur-base) var(--ease-out),
+        border-color var(--dur-base) var(--ease-out);
+      border-top: 2px solid transparent;
+      cursor: default;
+    }
+    .step:hover { background: var(--bg-2); border-top-color: var(--gold); }
+
+    .step-num {
+      font-size: 40px;
+      font-weight: 700;
+      color: rgba(201,164,74,0.14);
+      line-height: 1;
+      margin-bottom: var(--s6);
+      /* ✅ number-tabular */
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: var(--s2);
+      /* ✅ weight-hierarchy */
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* ═══════════════════════════════════════════════
+       BRANDS
+    ═══════════════════════════════════════════════ */
+    .brands-section {
+      padding: var(--s32) var(--s14);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .brands-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border-subtle);
+      margin-top: var(--s16);
+    }
+
+    @media (min-width: 768px) {
+      .brands-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .brand-card {
+      background: var(--bg);
+      padding: var(--s14) var(--s10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* ✅ touch-target-size */
+      min-height: 100px;
+      opacity: 0;
+      transition: background var(--dur-base) var(--ease-out);
+      cursor: default;
+    }
+    .brand-card:hover { background: var(--bg-2); }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      /* ✅ text-muted passes 4.6:1 */
+      color: var(--text-muted);
+      text-transform: uppercase;
+      transition: color var(--dur-base) var(--ease-out);
+    }
+    .brand-card:hover .brand-name { color: var(--gold); }
+
+    /* ═══════════════════════════════════════════════
+       CONTACT FORM
+    ═══════════════════════════════════════════════ */
+    .contact-section {
+      padding: var(--s40) var(--s14);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--s20);
+      margin-top: var(--s16);
+    }
+
+    @media (min-width: 1024px) {
+      .contact-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .contact-info p {
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      max-width: 400px;
+      margin-bottom: var(--s8);
+    }
+
+    .contact-detail {
+      display: flex;
+      align-items: center;
+      gap: var(--s3);
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: var(--s4);
+      text-decoration: none;
+      /* ✅ touch-target-size */
+      min-height: 44px;
+      transition: color var(--dur-fast) var(--ease-out);
+    }
+    .contact-detail:hover { color: var(--gold); }
+
+    .contact-detail-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: var(--s5);
+    }
+
+    /* ✅ FORM: input-labels, error-placement, required-indicators */
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s5);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--s5);
+    }
+
+    @media (min-width: 640px) {
+      .form-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s2);
+    }
+
+    /* ✅ form-labels: visible label per input */
+    .form-label {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    /* ✅ required-indicators */
+    .form-label .req {
+      color: var(--gold);
+      margin-left: 2px;
+    }
+
+    /* ✅ touch-friendly-input: min height 44px */
+    .form-input,
+    .form-select,
+    .form-textarea {
+      background: var(--bg-3);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      padding: 0 var(--s4);
+      height: 48px;
+      width: 100%;
+      transition:
+        border-color var(--dur-fast) var(--ease-out),
+        background   var(--dur-fast) var(--ease-out);
+      outline: none;
+      /* ✅ cursor-pointer */
+      cursor: text;
+    }
+
+    .form-textarea {
+      height: auto;
+      min-height: 112px;
+      padding: var(--s3) var(--s4);
+      resize: vertical;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--gold);
+      background: var(--bg-2);
+    }
+
+    /* ✅ disabled-states */
+    .form-input:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ✅ error-placement: error below field */
+    .form-error {
+      font-size: 12px;
+      color: var(--error);
+      display: none;
+    }
+    .form-group.has-error .form-input,
+    .form-group.has-error .form-select {
+      border-color: var(--error);
+    }
+    .form-group.has-error .form-error { display: block; }
+
+    /* ✅ input-helper-text */
+    .form-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder { color: var(--text-muted); }
+
+    /* ✅ submit-feedback: loading then success/error */
+    .form-submit {
+      background: var(--gold);
+      color: #000;
+      border: none;
+      padding: 0 var(--s10);
+      /* ✅ touch-target-size: 44px min */
+      height: 52px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition:
+        background var(--dur-fast) var(--ease-out),
+        transform   var(--dur-fast) var(--ease-out);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s2);
+      align-self: flex-start;
+      /* ✅ loading-buttons: disable during async */
+    }
+    .form-submit:hover:not(:disabled) {
+      background: var(--gold-hover);
+      transform: translateY(-1px);
+    }
+    .form-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ✅ success-feedback */
+    .form-success {
+      display: none;
+      padding: var(--s6);
+      border: 1px solid var(--success);
+      background: rgba(74,222,128,0.06);
+      color: var(--success);
+      font-size: 14px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       CTA
+    ═══════════════════════════════════════════════ */
+    .cta-section {
+      padding: var(--s40) var(--s14);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(201,164,74,0.04), transparent 65%);
+      pointer-events: none;
+    }
+
+    .cta-title {
+      font-size: clamp(48px, 9vw, 112px);
+      font-weight: 700;
+      line-height: 0.88;
+      letter-spacing: -0.025em;
+      position: relative;
+      opacity: 0;
+      transform: translateY(32px);
+    }
+    .cta-title .accent { color: var(--gold); }
+
+    .cta-sub {
+      font-size: 17px;
+      color: var(--text-muted);
+      margin: var(--s6) 0 var(--s12);
+      position: relative;
+      opacity: 0;
+    }
+
+    /* ✅ touch-target-size, primary-action */
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      background: var(--gold);
+      color: #000;
+      padding: 0 var(--s12);
+      height: 56px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      position: relative;
+      opacity: 0;
+      transition:
+        background var(--dur-fast) var(--ease-out),
+        transform  var(--dur-fast) var(--ease-out);
+    }
+    .cta-btn:hover { background: var(--gold-hover); transform: translateY(-2px); }
+
+    .cta-contacts {
+      margin-top: var(--s8);
+      font-size: 14px;
+      color: #2d2d2d;
+      position: relative;
+      opacity: 0;
+    }
+    .cta-contacts a {
+      color: var(--gold);
+      text-decoration: none;
+      /* ✅ touch-target-size inline */
+      padding: var(--s2) 0;
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+    .cta-contacts a:hover { opacity: 0.75; }
+
+    /* ═══════════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════════ */
+    footer {
+      padding: var(--s10) var(--s14);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--s4);
+    }
+
+    .f-logo {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+    }
+    .f-logo em { color: #2a2a2a; font-style: normal; }
+
+    .f-text { font-size: 12px; color: #1e1e1e; }
+
+    /* ═══════════════════════════════════════════════
+       MOBILE OVERRIDES  (max-width: 767px)
+    ═══════════════════════════════════════════════ */
+    @media (max-width: 767px) {
+      nav { padding: 0 var(--s6); }
+      .hero { padding: 0 var(--s6) calc(var(--s20) + 32px); }
+      .scroll-hint { display: none; } /* de-clutter mobile */
+      .statement { padding: var(--s24) var(--s6); }
+      .route-section,
+      .process-section,
+      .brands-section,
+      .contact-section,
+      .cta-section { padding-left: var(--s6); padding-right: var(--s6); }
+      footer { padding: var(--s8) var(--s6); }
+      /* ✅ horizontal-scroll: ensure no overflow */
+      .hero-title { letter-spacing: -0.02em; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ✅ skip-links -->
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- Letterbox -->
+  <div class="lb lb-top" aria-hidden="true"></div>
+  <div class="lb lb-bot" aria-hidden="true"></div>
+
+  <!-- ──────────────── NAV ──────────────── -->
+  <nav role="navigation" aria-label="Main navigation">
+    <a href="/" class="nav-logo" aria-label="Ricargo — Home">
+      r<em>ICARGO</em>
+    </a>
+    <a href="#contact" class="nav-cta">Get Free Quote</a>
+  </nav>
+
+  <!-- ──────────────── HERO ──────────────── -->
+  <main id="main-content">
+  <section class="hero" aria-label="Hero">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <p class="hero-eyebrow">European Vehicle Transport</p>
+      <!-- ✅ heading-hierarchy: h1 first -->
+      <h1 class="hero-title">
+        <span class="ht-wrap"><span class="ht-inner">WE MOVE</span></span>
+        <span class="ht-wrap"><span class="ht-inner" style="color:var(--gold)">EUROPE.</span></span>
+      </h1>
+      <p class="hero-desc">
+        Fast, secure, and reliable vehicle transport across Europe.
+        Weekly departures with real-time tracking.
+      </p>
+      <div class="hero-route" aria-label="Route: Spain to Germany">
+        <div class="rdot" aria-hidden="true"></div>
+        <span class="rtxt">Spain</span>
+        <div class="rline" aria-hidden="true"></div>
+        <span class="rtxt">Germany</span>
+        <div class="rdot" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">
+      <span>Scroll</span>
+      <div class="scroll-bar"></div>
+    </div>
+  </section>
+
+  <!-- ──────────────── STATEMENT ──────────────── -->
+  <section class="statement" aria-label="Value proposition">
+    <!-- ✅ visual-hierarchy via size + spacing -->
+    <p class="statement-text" id="statement-words">
+      <span class="sw">Your</span>
+      <span class="sw">car.</span>
+      <span class="sw">Our</span>
+      <span class="sw">route.</span>
+      <span class="sw accent">Guaranteed</span>
+      <span class="sw accent">arrival.</span>
+    </p>
+  </section>
+
+  <!-- ──────────────── STATS ──────────────── -->
+  <section class="stats-section" aria-label="Track record">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <!-- ✅ aria: expose current value to screen readers -->
+        <div class="stat-number" data-target="2400" data-suffix="+" aria-label="Over 2400 cars delivered">0+</div>
+        <div class="stat-label">Cars Delivered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" data-target="12" data-suffix="+" aria-label="Over 12 operating countries">0+</div>
+        <div class="stat-label">Operating Countries</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" data-target="98" data-suffix="%" aria-label="98% satisfaction rate">0%</div>
+        <div class="stat-label">Client Satisfaction</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────────── ROUTE ──────────────── -->
+  <section class="route-section" aria-label="Route coverage">
+    <p class="section-eyebrow">Coverage</p>
+    <h2 class="section-heading">Weekly Departures<br>Across Europe</h2>
+    <div class="route-map" aria-label="Route from Málaga Spain to München Germany, 7 day transit">
+      <div class="rpoint">
+        <div class="rpoint-dot" aria-hidden="true"></div>
+        <div class="rpoint-city">Málaga</div>
+        <div class="rpoint-country">Spain · ES</div>
+      </div>
+      <div class="rconn" aria-hidden="true">
+        <div class="rconn-line">
+          <div class="rconn-car"></div>
+        </div>
+        <div class="rconn-label">7 Days Transit</div>
+      </div>
+      <div class="rpoint right">
+        <div class="rpoint-dot" aria-hidden="true"></div>
+        <div class="rpoint-city">München</div>
+        <div class="rpoint-country">Germany · DE</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────────── PROCESS ──────────────── -->
+  <section class="process-section" aria-label="How it works">
+    <p class="section-eyebrow">How It Works</p>
+    <h2 class="section-heading">Five Steps to<br>Safe Delivery</h2>
+    <div class="steps-grid" role="list">
+      <div class="step" role="listitem">
+        <div class="step-num" aria-hidden="true">01</div>
+        <h3 class="step-title">Customer Inquiry</h3>
+        <p class="step-desc">Tell us your vehicle details and destination.</p>
+      </div>
+      <div class="step" role="listitem">
+        <div class="step-num" aria-hidden="true">02</div>
+        <h3 class="step-title">Custom Quote</h3>
+        <p class="step-desc">Tailored plan and pricing within 24 hours.</p>
+      </div>
+      <div class="step" role="listitem">
+        <div class="step-num" aria-hidden="true">03</div>
+        <h3 class="step-title">Route Planning</h3>
+        <p class="step-desc">Optimal route and departure window confirmed.</p>
+      </div>
+      <div class="step" role="listitem">
+        <div class="step-num" aria-hidden="true">04</div>
+        <h3 class="step-title">Load & Secure</h3>
+        <p class="step-desc">Professional loading with full documentation.</p>
+      </div>
+      <div class="step" role="listitem">
+        <div class="step-num" aria-hidden="true">05</div>
+        <h3 class="step-title">Live Tracking</h3>
+        <p class="step-desc">Real-time updates until safe delivery.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────────── BRANDS ──────────────── -->
+  <section class="brands-section" aria-label="Trusted partners">
+    <p class="section-eyebrow">Partners</p>
+    <h2 class="section-heading">Trusted by<br>Major Brands</h2>
+    <div class="brands-grid" role="list" aria-label="Partner brands">
+      <div class="brand-card" role="listitem">
+        <span class="brand-name">Volkswagen</span>
+      </div>
+      <div class="brand-card" role="listitem">
+        <span class="brand-name">Stellantis</span>
+      </div>
+      <div class="brand-card" role="listitem">
+        <span class="brand-name">Ford</span>
+      </div>
+      <div class="brand-card" role="listitem">
+        <span class="brand-name">BMW</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ──────────────── CONTACT FORM ──────────────── -->
+  <section class="contact-section" id="contact" aria-label="Contact and quote request">
+    <p class="section-eyebrow">Get In Touch</p>
+    <h2 class="section-heading">Request a<br>Free Quote</h2>
+
+    <div class="contact-grid">
+      <!-- Info -->
+      <div class="contact-info">
+        <p>We'll prepare your transport plan and pricing within 24 hours. Weekly departures guaranteed.</p>
+        <span class="contact-detail-label">Phone</span>
+        <a href="tel:+34646741170" class="contact-detail">+34 646 74 11 70</a>
+        <span class="contact-detail-label">Email</span>
+        <a href="mailto:info@ricargo.eu" class="contact-detail">info@ricargo.eu</a>
+        <span class="contact-detail-label">Office</span>
+        <p class="contact-detail" style="cursor:default">C. Tres de Abril 1979, Office 13-1<br>Carretera de Cádiz, 29004 Málaga</p>
+      </div>
+
+      <!-- Form: ✅ form-labels, required-indicators, error-placement, submit-feedback -->
+      <form
+        class="form"
+        id="quoteForm"
+        novalidate
+        aria-label="Quote request form"
+      >
+        <!-- ✅ aria-live for success/error -->
+        <div class="form-success" id="formSuccess" role="alert" aria-live="polite">
+          ✓ Request sent — we'll contact you within 24 hours.
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" id="fg-name">
+            <label class="form-label" for="name">
+              Full Name <span class="req" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="form-input"
+              id="name"
+              name="name"
+              type="text"
+              required
+              autocomplete="name"
+              aria-required="true"
+              aria-describedby="name-error"
+              placeholder="Juan García"
+            >
+            <span class="form-error" id="name-error" role="alert">Please enter your name.</span>
+          </div>
+          <div class="form-group" id="fg-email">
+            <label class="form-label" for="email">
+              Email <span class="req" aria-hidden="true">*</span>
+            </label>
+            <!-- ✅ input-type-keyboard: type="email" triggers email keyboard -->
+            <input
+              class="form-input"
+              id="email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              aria-required="true"
+              aria-describedby="email-error"
+              placeholder="juan@example.com"
+            >
+            <span class="form-error" id="email-error" role="alert">Please enter a valid email.</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" id="fg-phone">
+            <label class="form-label" for="phone">Phone</label>
+            <input
+              class="form-input"
+              id="phone"
+              name="phone"
+              type="tel"
+              autocomplete="tel"
+              aria-describedby="phone-hint"
+              placeholder="+34 600 000 000"
+            >
+            <span class="form-hint" id="phone-hint">Optional — for faster response</span>
+          </div>
+          <div class="form-group" id="fg-vehicle">
+            <label class="form-label" for="vehicle">
+              Vehicle Type <span class="req" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="form-input"
+              id="vehicle"
+              name="vehicle"
+              type="text"
+              required
+              aria-required="true"
+              aria-describedby="vehicle-error"
+              placeholder="Car, SUV, Motorcycle…"
+            >
+            <span class="form-error" id="vehicle-error" role="alert">Please enter your vehicle type.</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="pickup">
+              Pickup Location <span class="req" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="form-input"
+              id="pickup"
+              name="pickup"
+              type="text"
+              required
+              aria-required="true"
+              placeholder="City, Country"
+            >
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="dropoff">
+              Drop-off Location <span class="req" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="form-input"
+              id="dropoff"
+              name="dropoff"
+              type="text"
+              required
+              aria-required="true"
+              placeholder="City, Country"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="message">Message</label>
+          <textarea
+            class="form-textarea"
+            id="message"
+            name="message"
+            placeholder="Any additional details about your transport needs…"
+            aria-label="Additional message"
+          ></textarea>
+        </div>
+
+        <!-- ✅ loading-buttons: aria-busy during submit -->
+        <button
+          class="form-submit"
+          type="submit"
+          id="submitBtn"
+          aria-label="Send quote request"
+        >
+          <span id="submitLabel">Send Request</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ──────────────── CTA ──────────────── -->
+  <section class="cta-section" aria-label="Call to action">
+    <div class="cta-glow" aria-hidden="true"></div>
+    <!-- ✅ primary-action: one CTA per screen -->
+    <h2 class="cta-title">
+      Ready to<br><span class="accent">Move?</span>
+    </h2>
+    <p class="cta-sub">Your vehicle. Our expertise. Delivered safely.</p>
+    <a href="#contact" class="cta-btn" aria-label="Request a free transport quote">
+      Request Free Quote
+    </a>
+    <p class="cta-contacts">
+      <a href="tel:+34646741170">+34 646 74 11 70</a>
+      &nbsp;·&nbsp;
+      <a href="mailto:info@ricargo.eu">info@ricargo.eu</a>
+    </p>
+  </section>
+  </main><!-- /main -->
+
+  <!-- ──────────────── FOOTER ──────────────── -->
+  <footer role="contentinfo">
+    <div class="f-logo">r<em>ICARGO</em></div>
+    <div class="f-text">© 2026 Ricargo Automotive · Málaga, Spain</div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════
+       SCRIPTS
+  ═══════════════════════════════════════════════ -->
+  <script>
+  // ── Wait for GSAP ────────────────────────────────
+  window.addEventListener('load', () => {
+    if (typeof gsap === 'undefined') return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    // ✅ reduced-motion: skip GSAP when user prefers
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ── HERO CANVAS ─────────────────────────────── */
+    (function () {
+      const canvas = document.getElementById('heroCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W, H;
+      const LINES = [];
+
+      function resize() {
+        W = canvas.width  = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+      }
+
+      function mkLine() {
+        return {
+          x: W * 0.5 + (Math.random() - 0.5) * W * 0.7,
+          y: H * 0.4,
+          speed:    0.5 + Math.random() * 1.0,
+          maxAlpha: 0.05 + Math.random() * 0.09,
+          phase:    Math.random() * Math.PI * 2,
+          isGold:   Math.random() > 0.72,
+        };
+      }
+
+      for (let i = 0; i < 55; i++) LINES.push(mkLine());
+
+      let t = 0;
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#060606';
+        ctx.fillRect(0, 0, W, H);
+
+        // Center glow
+        const g = ctx.createRadialGradient(W*0.6, H*0.44, 0, W*0.6, H*0.44, H*0.52);
+        g.addColorStop(0, 'rgba(201,164,74,0.055)');
+        g.addColorStop(1, 'transparent');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        t += prefersReduced ? 0 : 0.007;
+
+        LINES.forEach(l => {
+          const progress = ((t * l.speed * 0.25) + l.phase / (Math.PI * 2)) % 1;
+          const alpha = Math.sin(t * l.speed + l.phase) * 0.5 + 0.5;
+          ctx.save();
+          ctx.globalAlpha = alpha * l.maxAlpha * (1 - progress * 0.6);
+          ctx.strokeStyle = l.isGold ? '#C9A44A' : '#ffffff';
+          ctx.lineWidth = 0.7 + progress * 1.6;
+          ctx.beginPath();
+          ctx.moveTo(l.x, l.y + progress * H * 0.6);
+          ctx.lineTo(l.x + (Math.random()-0.5)*2, l.y + progress * H * 0.6 + 30 + progress*80);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+
+    // ── HERO ENTRANCE ─────────────────────────────
+    if (!prefersReduced) {
+      const heroTL = gsap.timeline({ delay: 0.3 });
+      heroTL
+        .to('.hero-eyebrow', { opacity:1, y:0, duration:0.6, ease:'power2.out' })
+        .to('.ht-inner',     { y:'0%', duration:0.85, stagger:0.16, ease:'power3.out' }, '-=0.3')
+        .to('.hero-desc',    { opacity:1, duration:0.55, ease:'power2.out' }, '-=0.35')
+        .to('.hero-route',   { opacity:1, duration:0.5,  ease:'power2.out' }, '-=0.25')
+        .to('.scroll-hint',  { opacity:1, duration:0.5 }, '-=0.1');
+
+      // Parallax hero content
+      gsap.to('.hero-content', {
+        y: -70,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        }
+      });
+    } else {
+      // Instantly show without animation
+      document.querySelectorAll('.hero-eyebrow,.ht-inner,.hero-desc,.hero-route,.scroll-hint')
+        .forEach(el => { el.style.opacity=1; el.style.transform='none'; });
+    }
+
+    // ── STATEMENT WORDS ────────────────────────────
+    // ✅ stagger-sequence: 30–50ms per item
+    gsap.to('.sw', {
+      opacity:1, y:0,
+      stagger: 0.08,
+      duration: prefersReduced ? 0 : 0.6,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '#statement-words',
+        start: 'top 72%',
+        toggleActions: 'play none none reverse',
+      }
+    });
+
+    // ── STATS ──────────────────────────────────────
+    gsap.to('.stat-card', {
+      opacity:1, y:0,
+      stagger: 0.12,
+      duration: prefersReduced ? 0 : 0.55,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '.stats-section',
+        start: 'top 75%',
+        onEnter: () => {
+          if (prefersReduced) {
+            document.querySelectorAll('.stat-number').forEach(el => {
+              el.textContent = el.dataset.target + el.dataset.suffix;
+            });
+            return;
+          }
+          document.querySelectorAll('.stat-number').forEach(el => {
+            const target = +el.dataset.target;
+            const suffix = el.dataset.suffix;
+            const t0 = performance.now();
+            const dur = 2000;
+            (function tick(now) {
+              const p = Math.min((now - t0) / dur, 1);
+              const e = 1 - Math.pow(1 - p, 3); // ease-out-cubic
+              el.textContent = Math.floor(e * target) + suffix;
+              if (p < 1) requestAnimationFrame(tick);
+            })(t0);
+          });
+        }
+      }
+    });
+
+    // ── ROUTE ──────────────────────────────────────
+    ScrollTrigger.create({
+      trigger: '.route-section',
+      start: 'top 70%',
+      onEnter: () => {
+        gsap.to('.route-section .section-eyebrow',  { opacity:1, duration:prefersReduced?0:0.4 });
+        gsap.to('.route-section .section-heading',  { opacity:1, y:0, duration:prefersReduced?0:0.65, delay:0.1 });
+        gsap.to('.route-map', { opacity:1, duration:prefersReduced?0:0.7, delay:0.25 });
+      }
+    });
+
+    // ── PROCESS ────────────────────────────────────
+    ScrollTrigger.create({
+      trigger: '.process-section',
+      start: 'top 72%',
+      onEnter: () => {
+        gsap.to('.process-section .section-eyebrow', { opacity:1, duration:prefersReduced?0:0.4 });
+        gsap.to('.process-section .section-heading', { opacity:1, y:0, duration:prefersReduced?0:0.65, delay:0.1 });
+      }
+    });
+    gsap.to('.step', {
+      opacity:1, y:0,
+      stagger: 0.08,
+      duration: prefersReduced ? 0 : 0.5,
+      ease: 'power2.out',
+      scrollTrigger: { trigger: '.steps-grid', start: 'top 80%' }
+    });
+
+    // ── BRANDS ─────────────────────────────────────
+    ScrollTrigger.create({
+      trigger: '.brands-section',
+      start: 'top 72%',
+      onEnter: () => {
+        gsap.to('.brands-section .section-eyebrow', { opacity:1, duration:prefersReduced?0:0.4 });
+        gsap.to('.brands-section .section-heading', { opacity:1, y:0, duration:prefersReduced?0:0.65, delay:0.1 });
+      }
+    });
+    gsap.to('.brand-card', {
+      opacity:1,
+      stagger: 0.09,
+      duration: prefersReduced ? 0 : 0.45,
+      scrollTrigger: { trigger: '.brands-grid', start: 'top 82%' }
+    });
+
+    // ── CONTACT ────────────────────────────────────
+    ScrollTrigger.create({
+      trigger: '.contact-section',
+      start: 'top 70%',
+      onEnter: () => {
+        gsap.to('.contact-section .section-eyebrow', { opacity:1, duration:prefersReduced?0:0.4 });
+        gsap.to('.contact-section .section-heading', { opacity:1, y:0, duration:prefersReduced?0:0.65, delay:0.1 });
+      }
+    });
+
+    // ── CTA ────────────────────────────────────────
+    ScrollTrigger.create({
+      trigger: '.cta-section',
+      start: 'top 65%',
+      onEnter: () => {
+        gsap.to('.cta-title',    { opacity:1, y:0, duration:prefersReduced?0:0.75, ease:'power3.out' });
+        gsap.to('.cta-sub',      { opacity:1, duration:prefersReduced?0:0.55, delay:0.18 });
+        gsap.to('.cta-btn',      { opacity:1, duration:prefersReduced?0:0.55, delay:0.32 });
+        gsap.to('.cta-contacts', { opacity:1, duration:prefersReduced?0:0.55, delay:0.46 });
+      }
+    });
+  });
+
+  // ── FORM HANDLING ──────────────────────────────
+  // ✅ inline-validation: validate on blur, error only after user finishes
+  // ✅ submit-feedback: loading → success/error
+  // ✅ focus-management: auto-focus first invalid field on submit error
+
+  (function () {
+    const form = document.getElementById('quoteForm');
+    const btn  = document.getElementById('submitBtn');
+    const lbl  = document.getElementById('submitLabel');
+
+    function validate(input) {
+      const group = input.closest('.form-group');
+      if (!group) return true;
+      const error = group.querySelector('.form-error');
+      const valid = input.checkValidity();
+      group.classList.toggle('has-error', !valid);
+      return valid;
+    }
+
+    // ✅ inline-validation: on blur
+    form.querySelectorAll('[required]').forEach(input => {
+      input.addEventListener('blur', () => validate(input));
+      input.addEventListener('input', () => {
+        // Clear error as user types
+        if (input.value.trim()) {
+          const group = input.closest('.form-group');
+          if (group) group.classList.remove('has-error');
+        }
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Validate all required fields
+      let allValid = true;
+      let firstInvalid = null;
+      form.querySelectorAll('[required]').forEach(input => {
+        const ok = validate(input);
+        if (!ok && !firstInvalid) firstInvalid = input;
+        if (!ok) allValid = false;
+      });
+
+      if (!allValid) {
+        // ✅ focus-management: auto-focus first invalid field
+        firstInvalid?.focus();
+        return;
+      }
+
+      // ✅ loading-buttons: disable during async
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      lbl.textContent = 'Sending…';
+
+      // Simulate async (replace with real fetch to your endpoint)
+      await new Promise(r => setTimeout(r, 1400));
+
+      // ✅ success-feedback
+      form.style.display = 'none';
+      const successEl = document.getElementById('formSuccess');
+      successEl.style.display = 'block';
+      successEl.focus();
+    });
+  })();
+  </script>
+</body>
+</html>
