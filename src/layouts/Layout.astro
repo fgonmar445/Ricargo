@@ -60,37 +60,41 @@ const {
   if (!video) throw new Error('bgVideo not found');
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768;
 
-  video.addEventListener('loadedmetadata', () => {
-    const dur = video.duration;
-    if (!dur || prefersReduced) return;
+  if (isMobile) {
+    // Mobile: browsers block arbitrary seeking — play as looping autoplay instead
+    video.setAttribute('loop', '');
+    video.setAttribute('autoplay', '');
+    video.play().catch(() => {});
+  } else {
+    video.addEventListener('loadedmetadata', () => {
+      const dur = video.duration;
+      if (!dur || prefersReduced) return;
 
-    // Every frame is a keyframe — seeking is instant.
-    // Use rAF to write currentTime at display refresh rate,
-    // reading scroll position fresh each frame.
-    let rafId = 0;
-    let lastTime = -1;
+      let rafId = 0;
+      let lastTime = -1;
 
-    const tick = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll > 0) {
-        const t = Math.min((window.scrollY / maxScroll) * dur, dur);
-        // Only seek if changed (avoids redundant decodes)
-        if (Math.abs(t - lastTime) > 0.01) {
-          video.currentTime = t;
-          lastTime = t;
+      const tick = () => {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (maxScroll > 0) {
+          const t = Math.min((window.scrollY / maxScroll) * dur, dur);
+          if (Math.abs(t - lastTime) > 0.01) {
+            video.currentTime = t;
+            lastTime = t;
+          }
         }
-      }
+        rafId = requestAnimationFrame(tick);
+      };
+
       rafId = requestAnimationFrame(tick);
-    };
 
-    rafId = requestAnimationFrame(tick);
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) cancelAnimationFrame(rafId);
-      else rafId = requestAnimationFrame(tick);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cancelAnimationFrame(rafId);
+        else rafId = requestAnimationFrame(tick);
+      });
     });
-  });
 
-  video.load();
+    video.load();
+  }
 </script>
