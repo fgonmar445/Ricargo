@@ -123,8 +123,8 @@ const langLinks: Record<Lang, string> = {
   .cta:hover { background: var(--gold-hover); }
 
   @media (max-width: 767px) {
-    nav { padding: 0 var(--s6); }
+    nav { padding: 0 var(--s4); overflow: hidden; width: 100vw; max-width: 100vw; }
     .lang-opt { font-size: 9px; padding: var(--s2) var(--s1); }
-    .cta { font-size: 11px; padding: 0 var(--s4); }
+    .cta { display: none; }
   }
 </style>
